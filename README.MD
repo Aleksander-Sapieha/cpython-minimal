@@ -1,0 +1,3 @@
+# Python Minimal
+
+This is a fork of CPython that removes the standard library. Why would anyone use this? Good question....
