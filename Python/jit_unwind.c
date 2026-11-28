@@ -1,9 +1,12 @@
 /*
- * Python JIT - DWARF .eh_frame builder
- *
- * This file contains the DWARF CFI generator used to build .eh_frame
- * data for JIT code (perf jitdump and other unwinders).
- */
+**    CPython-minimal/Python/jit_publish.c
+**
+**    Creator: Diego Russo
+**
+**    Contributors:
+**    Diego Russo
+**    stratakis
+*/
 
 #include "Python.h"
 #include "pycore_jit_unwind.h"

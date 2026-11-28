@@ -1,4 +1,12 @@
-/* PyInterpreterConfig API */
+/*
+**    CPython-minimal/Python/jit_publish.c
+**
+**    Contributors:
+**    Eric Snow
+**    Jelle Zijlstra
+**    Mark Shannon
+**    sunmy2019
+*/
 
 #include "Python.h"
 #include "pycore_interp.h" // Py_RTFLAGS

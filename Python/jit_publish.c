@@ -1,3 +1,12 @@
+/*
+**    CPython-minimal/Python/jit_publish.c
+**
+**    Creator: Diego Russo
+**
+**    Contributors:
+**    Diego Russo
+*/
+
 #include "Python.h"
 
 #include "pycore_ceval.h"
