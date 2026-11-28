@@ -57,6 +57,30 @@ On Unix, Linux, BSD, macOS, and Cygwin::
 
 This will install Python as ``python3``.
 
+Core-only build
+---------------
+
+This checkout intentionally omits most of the standard library. To build the
+interpreter executable, run ``./configure`` followed by ``make`` (or
+``make python``). When ``Lib/sysconfig`` is absent, the default ``make`` target
+builds only the executable. The full extension-module and test workflows need
+additional standard-library build tools and are not supported by this reduced
+source tree. The frozen-module headers under ``Python/frozen_modules/`` are
+provided so the native core build does not require the ``Lib/`` sources or
+start a Python build interpreter.
+
+This core-only executable starts without importing standard-library modules.
+It can execute code with ``-c``, run UTF-8 source files, and use the basic
+interactive REPL; ``print()`` and ``input()`` use the C standard streams.
+Imports of user-written Python modules are supported from the script's
+directory, or the current directory for ``-c`` and the REPL. Other search
+paths, standard-library modules, public built-in module imports, ``site``, zip
+imports, and ``-m`` are unavailable. The private ``_io`` built-in remains
+available to support source loading. Imported source files must be UTF-8. The
+normal ``sys`` text-stream objects and standard-library facilities are
+unavailable. Runtime errors show their exception type and message without a
+Python traceback.
+
 You can pass many options to the configure script; run ``./configure --help``
 to find out more.  On macOS case-insensitive file systems and on Cygwin,
 the executable is called ``python.exe``; elsewhere it's just ``python``.

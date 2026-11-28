@@ -71,10 +71,20 @@
 static const struct _frozen bootstrap_modules[] = {
     {"_frozen_importlib", _Py_M__importlib__bootstrap, (int)sizeof(_Py_M__importlib__bootstrap), false},
     {"_frozen_importlib_external", _Py_M__importlib__bootstrap_external, (int)sizeof(_Py_M__importlib__bootstrap_external), false},
+#ifndef Py_NO_STDLIB
     {"zipimport", _Py_M__zipimport, (int)sizeof(_Py_M__zipimport), false},
+#endif
     {"_pybuiltins", _Py_M__builtins, (int)sizeof(_Py_M__builtins), false},
     {0, 0, 0} /* bootstrap sentinel */
 };
+#ifdef Py_NO_STDLIB
+static const struct _frozen stdlib_modules[] = {
+    {0, 0, 0}
+};
+static const struct _frozen test_modules[] = {
+    {0, 0, 0}
+};
+#else
 static const struct _frozen stdlib_modules[] = {
     /* stdlib - startup, without site (python -S) */
     {"abc", _Py_M__abc, (int)sizeof(_Py_M__abc), false},
@@ -114,6 +124,7 @@ static const struct _frozen test_modules[] = {
     {"__hello_only__", _Py_M__frozen_only, (int)sizeof(_Py_M__frozen_only), false},
     {0, 0, 0} /* test sentinel */
 };
+#endif
 const struct _frozen *_PyImport_FrozenBootstrap = bootstrap_modules;
 const struct _frozen *_PyImport_FrozenStdlib = stdlib_modules;
 const struct _frozen *_PyImport_FrozenTest = test_modules;

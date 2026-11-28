@@ -210,11 +210,11 @@ AS_VAR_IF([cross_compiling], [yes],
     RUNSHARED_FOR_BUILD=''
   ],
   [
-    dnl internal build tools also depend on Programs/_freeze_module and _bootstrap_python.
+    dnl Native builds use the standalone C freezer for every frozen module.
     FREEZE_MODULE_BOOTSTRAP='./Programs/_freeze_module'
     FREEZE_MODULE_BOOTSTRAP_DEPS="Programs/_freeze_module"
-    FREEZE_MODULE='$(PYTHON_FOR_FREEZE) $(srcdir)/Programs/_freeze_module.py'
-    FREEZE_MODULE_DEPS="_bootstrap_python \$(srcdir)/Programs/_freeze_module.py"
+    FREEZE_MODULE='./Programs/_freeze_module'
+    FREEZE_MODULE_DEPS='Programs/_freeze_module'
     PYTHON_FOR_BUILD_DEPS='$(BUILDPYTHON)'
     RUNSHARED_FOR_BUILD='$(RUNSHARED)'
   ]

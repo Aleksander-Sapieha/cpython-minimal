@@ -462,6 +462,9 @@ maybe_pyc_file(FILE *fp, PyObject *filename, int closeit)
 static int
 set_main_loader(PyObject *d, PyObject *filename, const char *loader_name)
 {
+#ifdef Py_NO_STDLIB
+    return 0;
+#else
     PyInterpreterState *interp = _PyInterpreterState_GET();
     PyObject *loader_type = _PyImport_GetImportlibExternalLoader(interp,
                                                                  loader_name);
@@ -482,6 +485,7 @@ set_main_loader(PyObject *d, PyObject *filename, const char *loader_name)
     }
     Py_DECREF(loader);
     return 0;
+#endif
 }
 
 
@@ -1212,24 +1216,57 @@ fallback:
     }
 }
 
+#ifdef Py_NO_STDLIB
+static void
+display_to_c_stderr(PyObject *exc)
+{
+    PyObject *text = PyObject_Str(exc);
+    fprintf(stderr, "%s", Py_TYPE(exc)->tp_name);
+    if (text != NULL) {
+        Py_ssize_t size;
+        const char *utf8 = PyUnicode_AsUTF8AndSize(text, &size);
+        if (utf8 != NULL && size > 0) {
+            fputs(": ", stderr);
+            fwrite(utf8, 1, (size_t)size, stderr);
+        }
+        Py_DECREF(text);
+    }
+    fputc('\n', stderr);
+    PyErr_Clear();
+}
+#endif
+
 void
 PyErr_Display(PyObject *unused, PyObject *value, PyObject *tb)
 {
     PyObject *file;
     if (PySys_GetOptionalAttr(&_Py_ID(stderr), &file) < 0) {
         PyObject *exc = PyErr_GetRaisedException();
+#ifdef Py_NO_STDLIB
+        display_to_c_stderr(value);
+        Py_XDECREF(exc);
+        return;
+#else
         PyObject_Dump(value);
         fprintf(stderr, "lost sys.stderr\n");
         PyObject_Dump(exc);
         Py_DECREF(exc);
         return;
+#endif
     }
     if (file == NULL) {
+#ifdef Py_NO_STDLIB
+        display_to_c_stderr(value);
+#else
         PyObject_Dump(value);
         fprintf(stderr, "lost sys.stderr\n");
+#endif
         return;
     }
     if (file == Py_None) {
+#ifdef Py_NO_STDLIB
+        display_to_c_stderr(value);
+#endif
         Py_DECREF(file);
         return;
     }
@@ -1473,6 +1510,11 @@ run_mod(mod_ty mod, PyObject *filename, PyObject *globals, PyObject *locals,
         return NULL;
     }
 
+#ifdef Py_NO_STDLIB
+    if (interactive_src) {
+        Py_DECREF(interactive_filename);
+    }
+#else
     if (interactive_src) {
         PyObject *print_tb_func = PyImport_ImportModuleAttrString(
             "linecache",
@@ -1507,6 +1549,7 @@ run_mod(mod_ty mod, PyObject *filename, PyObject *globals, PyObject *locals,
             return NULL;
         }
     }
+#endif
 
     if (_PySys_Audit(tstate, "exec", "O", co) < 0) {
         Py_DECREF(co);

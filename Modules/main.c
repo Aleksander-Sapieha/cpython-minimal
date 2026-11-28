@@ -161,6 +161,9 @@ static int
 pymain_get_importer(const PyConfig *config, PyObject **importer_p,
                     int *exitcode)
 {
+#ifdef Py_NO_STDLIB
+    return 0;
+#else
     const wchar_t *filename = config->run_filename;
     if (filename == NULL) {
         return 0;
@@ -191,6 +194,7 @@ error:
 
     pymain_error("Failed checking if argv[0] is an import path entry:");
     return pymain_err_print(exitcode);
+#endif
 }
 
 
@@ -250,6 +254,9 @@ pymain_import_readline(const PyConfig *config)
         return -1;
     }
 
+#ifdef Py_NO_STDLIB
+    return 0;
+#else
     if (config->isolated) {
         return 0;
     }
@@ -276,6 +283,7 @@ pymain_import_readline(const PyConfig *config)
         Py_DECREF(mod);
     }
     return 0;
+#endif
 }
 
 
@@ -326,6 +334,7 @@ error:
 }
 
 
+#ifndef Py_NO_STDLIB
 static int
 pymain_run_pyrepl(int pythonstartup)
 {
@@ -387,6 +396,7 @@ error:
     exitcode = pymain_exit_err_print();
     goto done;
 }
+#endif
 
 
 static int
@@ -620,6 +630,7 @@ _pymain_run_repl(PyConfig *config, int startup)
         goto error;
     }
 
+#ifndef Py_NO_STDLIB
     if (isatty(fileno(stdin))
         && !_Py_GetEnv(config->use_environment, "PYTHON_BASIC_REPL"))
     {
@@ -636,6 +647,7 @@ _pymain_run_repl(PyConfig *config, int startup)
         }
         PyErr_Clear();
     }
+#endif
 
     PyCompilerFlags cf = _PyCompilerFlags_INIT;
     PyObject *result = NULL;

@@ -97,8 +97,10 @@
 /* Forward declarations */
 static PyStatus add_main_module(PyInterpreterState *interp);
 static PyStatus init_import_site(void);
+#ifndef Py_NO_STDLIB
 static PyStatus init_set_builtins_open(void);
 static PyStatus init_sys_streams(PyThreadState *tstate);
+#endif
 #ifdef __ANDROID__
 static PyStatus init_android_streams(PyThreadState *tstate);
 #endif
@@ -1375,6 +1377,36 @@ init_interp_main(PyThreadState *tstate)
     const PyConfig *config = _PyInterpreterState_GetConfig(interp);
 
     if (!config->_install_importlib) {
+#ifdef Py_NO_STDLIB
+        if (_PySys_UpdateConfig(tstate) < 0) {
+            return _PyStatus_ERR("failed to initialize sys configuration");
+        }
+
+        PyObject *path = PyList_New(0);
+        if (path == NULL) {
+            return PyStatus_NoMemory();
+        }
+        int err = PySys_SetObject("path", path);
+        Py_DECREF(path);
+        if (err < 0
+            || PySys_SetObject("stdin", Py_None) < 0
+            || PySys_SetObject("stdout", Py_None) < 0
+            || PySys_SetObject("stderr", Py_None) < 0
+            || PySys_SetObject("__stdin__", Py_None) < 0
+            || PySys_SetObject("__stdout__", Py_None) < 0
+            || PySys_SetObject("__stderr__", Py_None) < 0) {
+            return _PyStatus_ERR("failed to initialize standard streams");
+        }
+
+        status = add_main_module(interp);
+        if (_PyStatus_EXCEPTION(status)) {
+            return status;
+        }
+        if (is_main_interp) {
+            _PyRuntimeState_SetInitialized(interp->runtime, 1);
+        }
+        return _PyStatus_OK();
+#else
         /* Special mode for freeze_importlib: run with no import system
          *
          * This means anything which needs support from extension modules
@@ -1384,6 +1416,7 @@ init_interp_main(PyThreadState *tstate)
             _PyRuntimeState_SetInitialized(interp->runtime, 1);
         }
         return _PyStatus_OK();
+#endif
     }
 
     // Initialize the import-related configuration.
@@ -1391,6 +1424,12 @@ init_interp_main(PyThreadState *tstate)
     if (_PyStatus_EXCEPTION(status)) {
         return status;
     }
+
+#ifdef Py_NO_STDLIB
+    _PyWideStringList_Clear(&interp->config.module_search_paths);
+    interp->config.module_search_paths_set = 1;
+    interp->config.site_import = 0;
+#endif
 
     if (interpreter_update_config(tstate, 1) < 0) {
         return _PyStatus_ERR("failed to update the Python config");
@@ -1409,10 +1448,12 @@ init_interp_main(PyThreadState *tstate)
         }
     }
 
+#ifndef Py_NO_STDLIB
     status = _PyUnicode_InitEncodings(tstate);
     if (_PyStatus_EXCEPTION(status)) {
         return status;
     }
+#endif
 
     if (is_main_interp) {
         if (_PySignal_Init(config->install_signal_handlers) < 0) {
@@ -1442,6 +1483,16 @@ init_interp_main(PyThreadState *tstate)
 #endif
     }
 
+#ifdef Py_NO_STDLIB
+    if (PySys_SetObject("stdin", Py_None) < 0
+        || PySys_SetObject("stdout", Py_None) < 0
+        || PySys_SetObject("stderr", Py_None) < 0
+        || PySys_SetObject("__stdin__", Py_None) < 0
+        || PySys_SetObject("__stdout__", Py_None) < 0
+        || PySys_SetObject("__stderr__", Py_None) < 0) {
+        return _PyStatus_ERR("failed to initialize standard streams");
+    }
+#else
     status = init_sys_streams(tstate);
     if (_PyStatus_EXCEPTION(status)) {
         return status;
@@ -1451,7 +1502,9 @@ init_interp_main(PyThreadState *tstate)
     if (_PyStatus_EXCEPTION(status)) {
         return status;
     }
+#endif
 
+#ifndef Py_NO_STDLIB
 #ifdef __ANDROID__
     status = init_android_streams(tstate);
     if (_PyStatus_EXCEPTION(status)) {
@@ -1470,12 +1523,14 @@ init_interp_main(PyThreadState *tstate)
 #ifdef Py_DEBUG
     run_presite(tstate);
 #endif
+#endif
 
     status = add_main_module(interp);
     if (_PyStatus_EXCEPTION(status)) {
         return status;
     }
 
+#ifndef Py_NO_STDLIB
     if (is_main_interp) {
         /* Initialize warnings. */
         PyObject *warnoptions;
@@ -1494,6 +1549,7 @@ init_interp_main(PyThreadState *tstate)
         }
         Py_XDECREF(warnoptions);
     }
+#endif
 
     if (config->site_import) {
         status = init_import_site();
@@ -1581,6 +1637,10 @@ init_interp_main(PyThreadState *tstate)
     if (PyDict_Watch(0, interp->builtins) != 0) {
         return _PyStatus_ERR("failed to set builtin dict watcher");
     }
+
+#ifdef Py_NO_STDLIB
+    interp->imports.no_stdlib_imports = 1;
+#endif
 
     assert(!_PyErr_Occurred(tstate));
 
@@ -2938,14 +2998,27 @@ add_main_module(PyInterpreterState *interp)
         return _PyStatus_ERR("Failed to test __main__.__builtins__");
     }
     if (!has_builtins) {
-        PyObject *bimod = PyImport_ImportModule("builtins");
-        if (bimod == NULL) {
-            return _PyStatus_ERR("Failed to retrieve builtins module");
+        if (!interp->config._install_importlib) {
+            if (PyDict_SetItemString(d, "__builtins__",
+                                     interp->builtins_copy) < 0) {
+                return _PyStatus_ERR("Failed to initialize __main__.__builtins__");
+            }
         }
-        if (PyDict_SetItemString(d, "__builtins__", bimod) < 0) {
-            return _PyStatus_ERR("Failed to initialize __main__.__builtins__");
+        else {
+            PyObject *bimod = PyImport_ImportModule("builtins");
+            if (bimod == NULL) {
+                return _PyStatus_ERR("Failed to retrieve builtins module");
+            }
+            if (PyDict_SetItemString(d, "__builtins__", bimod) < 0) {
+                Py_DECREF(bimod);
+                return _PyStatus_ERR("Failed to initialize __main__.__builtins__");
+            }
+            Py_DECREF(bimod);
         }
-        Py_DECREF(bimod);
+    }
+
+    if (!interp->config._install_importlib) {
+        return _PyStatus_OK();
     }
 
     /* Main is a little special - BuiltinImporter is the most appropriate
@@ -2988,6 +3061,7 @@ init_import_site(void)
 }
 
 /* returns Py_None if the fd is not valid */
+#ifndef Py_NO_STDLIB
 static PyObject*
 create_stdio(const PyConfig *config, PyObject* io,
     int fd, int write_mode, const char* name,
@@ -3280,6 +3354,7 @@ done:
     Py_XDECREF(iomod);
     return res;
 }
+#endif
 
 
 #ifdef __ANDROID__

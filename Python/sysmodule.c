@@ -787,9 +787,23 @@ sys_displayhook(PyObject *module, PyObject *o)
         return NULL;
     }
     if (outf == Py_None) {
+#ifdef Py_NO_STDLIB
+        Py_DECREF(outf);
+        if (PyObject_Print(o, stdout, 0) < 0 || fputc('\n', stdout) == EOF) {
+            if (!PyErr_Occurred()) {
+                PyErr_SetString(PyExc_OSError, "failed writing to stdout");
+            }
+            return NULL;
+        }
+        if (PyObject_SetAttr(builtins, _Py_LATIN1_CHR('_'), o) != 0) {
+            return NULL;
+        }
+        Py_RETURN_NONE;
+#else
         _PyErr_SetString(tstate, PyExc_RuntimeError, "lost sys.stdout");
         Py_DECREF(outf);
         return NULL;
+#endif
     }
     if (PyFile_WriteObject(o, outf, 0) != 0) {
         if (_PyErr_ExceptionMatches(tstate, PyExc_UnicodeEncodeError)) {

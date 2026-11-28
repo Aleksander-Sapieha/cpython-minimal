@@ -3480,6 +3480,75 @@ init_importlib_external(PyInterpreterState *interp)
     return 0;
 }
 
+#ifdef Py_NO_STDLIB
+static PyObject *
+stdlibless_decode_source(PyObject *self, PyObject *source)
+{
+    (void)self;
+    if (!PyBytes_Check(source)) {
+        PyErr_SetString(PyExc_TypeError, "source must be bytes");
+        return NULL;
+    }
+
+    const char *data = PyBytes_AS_STRING(source);
+    Py_ssize_t size = PyBytes_GET_SIZE(source);
+    if (size >= 3 && memcmp(data, "\xef\xbb\xbf", 3) == 0) {
+        data += 3;
+        size -= 3;
+    }
+
+    PyObject *text = PyUnicode_DecodeUTF8(data, size, "strict");
+    if (text == NULL) {
+        return NULL;
+    }
+
+    PyObject *newline = PyUnicode_FromString("\n");
+    PyObject *crlf = PyUnicode_FromString("\r\n");
+    PyObject *cr = PyUnicode_FromString("\r");
+    if (newline == NULL || crlf == NULL || cr == NULL) {
+        Py_XDECREF(newline);
+        Py_XDECREF(crlf);
+        Py_XDECREF(cr);
+        Py_DECREF(text);
+        return NULL;
+    }
+
+    PyObject *normalized = PyUnicode_Replace(text, crlf, newline, -1);
+    Py_DECREF(text);
+    if (normalized != NULL) {
+        text = PyUnicode_Replace(normalized, cr, newline, -1);
+        Py_DECREF(normalized);
+    }
+    Py_DECREF(newline);
+    Py_DECREF(crlf);
+    Py_DECREF(cr);
+    return text;
+}
+
+static PyMethodDef stdlibless_decode_source_method = {
+    "decode_source", stdlibless_decode_source, METH_O, NULL
+};
+
+static int
+init_stdlibless_source_decoder(PyInterpreterState *interp)
+{
+    PyObject *external = PyObject_GetAttr(IMPORTLIB(interp),
+                                          &_Py_ID(_bootstrap_external));
+    if (external == NULL) {
+        return -1;
+    }
+    PyObject *decoder = PyCFunction_New(&stdlibless_decode_source_method, NULL);
+    if (decoder == NULL) {
+        Py_DECREF(external);
+        return -1;
+    }
+    int result = PyObject_SetAttrString(external, "decode_source", decoder);
+    Py_DECREF(decoder);
+    Py_DECREF(external);
+    return result;
+}
+#endif
+
 PyObject *
 _PyImport_GetImportlibLoader(PyInterpreterState *interp,
                              const char *loader_name)
@@ -4021,6 +4090,29 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
     if (abs_name == NULL) {
         goto error;
     }
+
+#ifdef Py_NO_STDLIB
+    if (interp->imports.no_stdlib_imports) {
+        int builtin = is_builtin(abs_name);
+        // The frozen source loader needs this private built-in at runtime.
+        bool internal_builtin =
+            _PyUnicode_EqualToASCIIString(abs_name, "_io");
+        bool bootstrap = false;
+        for (const struct _frozen *module = _PyImport_FrozenBootstrap;
+             module->name != NULL; module++) {
+            if (_PyUnicode_EqualToASCIIString(abs_name, module->name)) {
+                bootstrap = true;
+                break;
+            }
+        }
+        if ((builtin != 0 && !internal_builtin) || bootstrap) {
+            _PyErr_Format(tstate, PyExc_ModuleNotFoundError,
+                          "standard library module %R is unavailable",
+                          abs_name);
+            goto error;
+        }
+    }
+#endif
 
     mod = import_get_module(tstate, abs_name);
     if (mod == NULL && _PyErr_Occurred(tstate)) {
@@ -4814,6 +4906,7 @@ _PyImport_FiniCore(PyInterpreterState *interp)
 
 /* "external" imports */
 
+#ifndef Py_NO_STDLIB
 static int
 init_zipimport(PyThreadState *tstate, int verbose)
 {
@@ -4849,11 +4942,14 @@ init_zipimport(PyThreadState *tstate, int verbose)
 
     return 0;
 }
+#endif
 
 PyStatus
 _PyImport_InitExternal(PyThreadState *tstate)
 {
+#ifndef Py_NO_STDLIB
     int verbose = _PyInterpreterState_GetConfig(tstate->interp)->verbose;
+#endif
 
     // XXX Initialize here: sys.path_hooks and sys.path_importer_cache.
 
@@ -4862,10 +4958,16 @@ _PyImport_InitExternal(PyThreadState *tstate)
         return _PyStatus_ERR("external importer setup failed");
     }
 
+#ifdef Py_NO_STDLIB
+    if (init_stdlibless_source_decoder(tstate->interp) != 0) {
+        return _PyStatus_ERR("initializing the source decoder failed");
+    }
+#else
     if (init_zipimport(tstate, verbose) != 0) {
         PyErr_Print();
         return _PyStatus_ERR("initializing zipimport failed");
     }
+#endif
 
     return _PyStatus_OK();
 }

@@ -2234,6 +2234,87 @@ Prints the values to a stream, or to sys.stdout by default.
 
 [clinic start generated code]*/
 
+static int
+minimal_stdout_write(PyObject *object)
+{
+    PyObject *text = PyObject_Str(object);
+    if (text == NULL) {
+        return -1;
+    }
+
+    Py_ssize_t size;
+    const char *utf8 = PyUnicode_AsUTF8AndSize(text, &size);
+    int result = 0;
+    if (utf8 == NULL) {
+        result = -1;
+    }
+    else if (fwrite(utf8, 1, (size_t)size, stdout) != (size_t)size) {
+        PyErr_SetString(PyExc_OSError, "failed writing to stdout");
+        result = -1;
+    }
+    Py_DECREF(text);
+    return result;
+}
+
+#ifdef Py_NO_STDLIB
+static PyObject *
+minimal_input(PyObject *prompt)
+{
+    if (PySys_Audit("builtins.input", "O", prompt ? prompt : Py_None) < 0) {
+        return NULL;
+    }
+    if (prompt != NULL && prompt != Py_None
+        && minimal_stdout_write(prompt) < 0) {
+        return NULL;
+    }
+    if (fflush(stdout) != 0) {
+        PyErr_SetString(PyExc_OSError, "failed flushing stdout");
+        return NULL;
+    }
+
+    Py_ssize_t size = 0;
+    Py_ssize_t capacity = 128;
+    char *line = PyMem_Malloc((size_t)capacity);
+    if (line == NULL) {
+        return PyErr_NoMemory();
+    }
+    int ch;
+    while ((ch = fgetc(stdin)) != EOF && ch != '\n') {
+        if (size == capacity) {
+            if (capacity > PY_SSIZE_T_MAX / 2) {
+                PyMem_Free(line);
+                PyErr_SetString(PyExc_OverflowError, "input line is too long");
+                return NULL;
+            }
+            capacity *= 2;
+            char *new_line = PyMem_Realloc(line, (size_t)capacity);
+            if (new_line == NULL) {
+                PyMem_Free(line);
+                return PyErr_NoMemory();
+            }
+            line = new_line;
+        }
+        line[size++] = (char)ch;
+    }
+    if (ch == EOF && ferror(stdin)) {
+        PyMem_Free(line);
+        PyErr_SetFromErrno(PyExc_OSError);
+        return NULL;
+    }
+    if (ch == EOF && size == 0) {
+        PyMem_Free(line);
+        PyErr_SetNone(PyExc_EOFError);
+        return NULL;
+    }
+    if (size > 0 && line[size - 1] == '\r') {
+        size--;
+    }
+    PyObject *result = PyUnicode_DecodeUTF8(line, size, "strict");
+    PyMem_Free(line);
+    return result;
+}
+#endif
+
 static PyObject *
 builtin_print_impl(PyObject *module, PyObject * const *objects,
                    Py_ssize_t objects_length, PyObject *sep, PyObject *end,
@@ -2241,6 +2322,7 @@ builtin_print_impl(PyObject *module, PyObject * const *objects,
 /*[clinic end generated code: output=38d8def56c837bcc input=ff35cb3d59ee8115]*/
 {
     int i;
+    int direct_stdout = 0;
 
     if (file == Py_None) {
         file = PySys_GetAttr(&_Py_ID(stdout));
@@ -2251,7 +2333,12 @@ builtin_print_impl(PyObject *module, PyObject * const *objects,
         /* sys.stdout may be None when FILE* stdout isn't connected */
         if (file == Py_None) {
             Py_DECREF(file);
+#ifdef Py_NO_STDLIB
+            file = NULL;
+            direct_stdout = 1;
+#else
             Py_RETURN_NONE;
+#endif
         }
     }
     else {
@@ -2265,7 +2352,7 @@ builtin_print_impl(PyObject *module, PyObject * const *objects,
         PyErr_Format(PyExc_TypeError,
                      "sep must be None or a string, not %.200s",
                      Py_TYPE(sep)->tp_name);
-        Py_DECREF(file);
+        Py_XDECREF(file);
         return NULL;
     }
     if (end == Py_None) {
@@ -2275,32 +2362,57 @@ builtin_print_impl(PyObject *module, PyObject * const *objects,
         PyErr_Format(PyExc_TypeError,
                      "end must be None or a string, not %.200s",
                      Py_TYPE(end)->tp_name);
-        Py_DECREF(file);
+        Py_XDECREF(file);
         return NULL;
     }
 
     for (i = 0; i < objects_length; i++) {
-        if (i > 0 && PyFile_WriteObject(sep, file, Py_PRINT_RAW) < 0) {
-            Py_DECREF(file);
-            return NULL;
+        if (i > 0) {
+            if (direct_stdout) {
+                if (minimal_stdout_write(sep) < 0) {
+                    return NULL;
+                }
+            }
+            else if (PyFile_WriteObject(sep, file, Py_PRINT_RAW) < 0) {
+                Py_DECREF(file);
+                return NULL;
+            }
         }
-        if (PyFile_WriteObject(objects[i], file, Py_PRINT_RAW) < 0) {
+        if (direct_stdout) {
+            if (minimal_stdout_write(objects[i]) < 0) {
+                return NULL;
+            }
+        }
+        else if (PyFile_WriteObject(objects[i], file, Py_PRINT_RAW) < 0) {
             Py_DECREF(file);
             return NULL;
         }
     }
-    if (PyFile_WriteObject(end, file, Py_PRINT_RAW) < 0) {
+    if (direct_stdout) {
+        if (minimal_stdout_write(end) < 0) {
+            return NULL;
+        }
+    }
+    else if (PyFile_WriteObject(end, file, Py_PRINT_RAW) < 0) {
         Py_DECREF(file);
         return NULL;
     }
 
     if (flush) {
-        if (_PyFile_Flush(file) < 0) {
-            Py_DECREF(file);
-            return NULL;
+        if (direct_stdout) {
+            if (fflush(stdout) != 0) {
+                PyErr_SetString(PyExc_OSError, "failed flushing stdout");
+                return NULL;
+            }
+        }
+        else {
+            if (_PyFile_Flush(file) < 0) {
+                Py_DECREF(file);
+                return NULL;
+            }
         }
     }
-    Py_DECREF(file);
+    Py_XDECREF(file);
 
     Py_RETURN_NONE;
 }
@@ -2326,6 +2438,18 @@ static PyObject *
 builtin_input_impl(PyObject *module, PyObject *prompt)
 /*[clinic end generated code: output=83db5a191e7a0d60 input=ebb939c954639427]*/
 {
+#ifdef Py_NO_STDLIB
+    PyObject *stdin_obj = PySys_GetAttr(&_Py_ID(stdin));
+    if (stdin_obj == NULL) {
+        return NULL;
+    }
+    int use_c_stdin = stdin_obj == Py_None;
+    Py_DECREF(stdin_obj);
+    if (use_c_stdin) {
+        return minimal_input(prompt);
+    }
+#endif
+
     PyObject *fin = NULL;
     PyObject *fout = NULL;
     PyObject *ferr = NULL;

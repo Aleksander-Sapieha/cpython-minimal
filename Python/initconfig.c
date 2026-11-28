@@ -1139,9 +1139,15 @@ _PyConfig_InitCompatConfig(PyConfig *config)
     config->user_site_directory = -1;
     config->configure_c_stdio = 0;
     config->buffered_stdio = -1;
+#ifdef Py_NO_STDLIB
     config->_install_importlib = 1;
-    config->check_hash_pycs_mode = NULL;
+    config->site_import = 0;
+    config->pathconfig_warnings = 0;
+#else
+    config->_install_importlib = 1;
     config->pathconfig_warnings = -1;
+#endif
+    config->check_hash_pycs_mode = NULL;
     config->_init_main = 1;
 #ifdef MS_WINDOWS
     config->legacy_windows_stdio = -1;
@@ -1181,7 +1187,11 @@ config_init_defaults(PyConfig *config)
 
     config->isolated = 0;
     config->use_environment = 1;
+#ifdef Py_NO_STDLIB
+    config->site_import = 0;
+#else
     config->site_import = 1;
+#endif
     config->bytes_warning = 0;
     config->inspect = 0;
     config->interactive = 0;
@@ -1192,7 +1202,11 @@ config_init_defaults(PyConfig *config)
     config->quiet = 0;
     config->user_site_directory = 1;
     config->buffered_stdio = 1;
+#ifdef Py_NO_STDLIB
+    config->pathconfig_warnings = 0;
+#else
     config->pathconfig_warnings = 1;
+#endif
 #ifdef MS_WINDOWS
     config->legacy_windows_stdio = 0;
 #endif

@@ -362,6 +362,9 @@ struct _import_state {
     PyObject *lazy_pending_submodules;
     // Avoid pending-child work for ordinary cached imports.
     int has_lazy_submodules;
+#ifdef Py_NO_STDLIB
+    int no_stdlib_imports;
+#endif
 #ifdef Py_GIL_DISABLED
     PyMutex lazy_mutex;
 #endif
