@@ -37,7 +37,7 @@ UNIX_BUILD_SYSTEM_FILE_NAMES = frozenset({
     Path("configure.ac"),
     Path("install-sh"),
     Path("Makefile.pre.in"),
-    Path("Modules/makesetup"),
+    Path("Tools/build/makesetup"),
     Path("Modules/Setup"),
     Path("Modules/Setup.bootstrap.in"),
     Path("Modules/Setup.stdlib.in"),

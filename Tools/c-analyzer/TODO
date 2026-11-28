@@ -49,11 +49,11 @@ Modules/_tracemalloc.c:tracemalloc_reentrant_key                 static Py_tss_t
 Modules/_tracemalloc.c:tracemalloc_tracebacks                    static _Py_hashtable_t *tracemalloc_tracebacks
 Modules/_tracemalloc.c:tracemalloc_traced_memory                 static size_t tracemalloc_traced_memory
 Modules/_tracemalloc.c:tracemalloc_traces                        static _Py_hashtable_t *tracemalloc_traces
-Modules/faulthandler.c:old_stack                                 static stack_t old_stack
-Modules/faulthandler.c:stack                                     static stack_t stack
-Modules/faulthandler.c:faulthandler_dump_traceback():reentrant   static volatile int reentrant
-Modules/posixmodule.c:initialized                                static int initialized
-Modules/signalmodule.c:initialized                               static int initialized
+Python/faulthandler.c:old_stack                                 static stack_t old_stack
+Python/faulthandler.c:stack                                     static stack_t stack
+Python/faulthandler.c:faulthandler_dump_traceback():reentrant   static volatile int reentrant
+Python/posixmodule.c:initialized                                static int initialized
+Python/signalmodule.c:initialized                               static int initialized
 Modules/timemodule.c:initialized                                 static int initialized
 Objects/dictobject.c:pydict_global_version                       static uint64_t pydict_global_version
 Objects/floatobject.c:detected_double_format                     static float_format_type detected_double_format
@@ -101,9 +101,9 @@ Modules/_tracemalloc.c:unknown_filename                          static PyObject
 
 # other (non-cache) (5)
 Modules/_tracemalloc.c:tracemalloc_traceback                     static traceback_t *tracemalloc_traceback
-Modules/faulthandler.c:fatal_error                               static struct { int enabled; PyObject *file; int fd; int all_threads; PyInterpreterState *interp; void *exc_handler; } fatal_error
-Modules/faulthandler.c:thread                                    static struct { PyObject *file; int fd; PY_TIMEOUT_T timeout_us; int repeat; PyInterpreterState *interp; int exit; char *header; size_t header_len; PyThread_type_lock cancel_event; PyThread_type_lock running; } thread
-Modules/signalmodule.c:Handlers                                  static volatile struct { _Py_atomic_int tripped; PyObject *func; } Handlers[NSIG]
+Python/faulthandler.c:fatal_error                               static struct { int enabled; PyObject *file; int fd; int all_threads; PyInterpreterState *interp; void *exc_handler; } fatal_error
+Python/faulthandler.c:thread                                    static struct { PyObject *file; int fd; PY_TIMEOUT_T timeout_us; int repeat; PyInterpreterState *interp; int exit; char *header; size_t header_len; PyThread_type_lock cancel_event; PyThread_type_lock running; } thread
+Python/signalmodule.c:Handlers                                  static volatile struct { _Py_atomic_int tripped; PyObject *func; } Handlers[NSIG]
 Objects/setobject.c:_dummy_struct                                static PyObject _dummy_struct
 
 
@@ -112,8 +112,8 @@ Python/import.c:extensions                                       static PyObject
 
 
 # cached constants - non-str (6)
-Modules/_io/_iomodule.c:_PyIO_empty_bytes                        PyObject *_PyIO_empty_bytes
-Modules/_io/bufferedio.c:_PyIO_trap_eintr():eintr_int            static PyObject *eintr_int
+Python/_io/_iomodule.c:_PyIO_empty_bytes                        PyObject *_PyIO_empty_bytes
+Python/_io/bufferedio.c:_PyIO_trap_eintr():eintr_int            static PyObject *eintr_int
 Objects/dictobject.c:empty_values_struct                         static PyDictValues
 Objects/listobject.c:indexerr                                    static PyObject *indexerr
 Python/context.c:_token_missing                                  static PyObject *_token_missing
@@ -121,34 +121,34 @@ Python/hamt.c:_empty_hamt                                        static PyHamtOb
 
 
 # cached constants - str (441)
-Modules/_io/_iomodule.c:_PyIO_empty_str                          PyObject *_PyIO_empty_str
-Modules/_io/_iomodule.c:_PyIO_str_close                          PyObject *_PyIO_str_close
-Modules/_io/_iomodule.c:_PyIO_str_closed                         PyObject *_PyIO_str_closed
-Modules/_io/_iomodule.c:_PyIO_str_decode                         PyObject *_PyIO_str_decode
-Modules/_io/_iomodule.c:_PyIO_str_encode                         PyObject *_PyIO_str_encode
-Modules/_io/_iomodule.c:_PyIO_str_fileno                         PyObject *_PyIO_str_fileno
-Modules/_io/_iomodule.c:_PyIO_str_flush                          PyObject *_PyIO_str_flush
-Modules/_io/_iomodule.c:_PyIO_str_getstate                       PyObject *_PyIO_str_getstate
-Modules/_io/_iomodule.c:_PyIO_str_isatty                         PyObject *_PyIO_str_isatty
-Modules/_io/_iomodule.c:_PyIO_str_newlines                       PyObject *_PyIO_str_newlines
-Modules/_io/_iomodule.c:_PyIO_str_nl                             PyObject *_PyIO_str_nl
-Modules/_io/_iomodule.c:_PyIO_str_peek                           PyObject *_PyIO_str_peek
-Modules/_io/_iomodule.c:_PyIO_str_read                           PyObject *_PyIO_str_read
-Modules/_io/_iomodule.c:_PyIO_str_read1                          PyObject *_PyIO_str_read1
-Modules/_io/_iomodule.c:_PyIO_str_readable                       PyObject *_PyIO_str_readable
-Modules/_io/_iomodule.c:_PyIO_str_readall                        PyObject *_PyIO_str_readall
-Modules/_io/_iomodule.c:_PyIO_str_readinto                       PyObject *_PyIO_str_readinto
-Modules/_io/_iomodule.c:_PyIO_str_readline                       PyObject *_PyIO_str_readline
-Modules/_io/_iomodule.c:_PyIO_str_reset                          PyObject *_PyIO_str_reset
-Modules/_io/_iomodule.c:_PyIO_str_seek                           PyObject *_PyIO_str_seek
-Modules/_io/_iomodule.c:_PyIO_str_seekable                       PyObject *_PyIO_str_seekable
-Modules/_io/_iomodule.c:_PyIO_str_setstate                       PyObject *_PyIO_str_setstate
-Modules/_io/_iomodule.c:_PyIO_str_tell                           PyObject *_PyIO_str_tell
-Modules/_io/_iomodule.c:_PyIO_str_truncate                       PyObject *_PyIO_str_truncate
-Modules/_io/_iomodule.c:_PyIO_str_writable                       PyObject *_PyIO_str_writable
-Modules/_io/_iomodule.c:_PyIO_str_write                          PyObject *_PyIO_str_write
-Modules/_threadmodule.c:str_dict                                 static PyObject *str_dict
-Modules/gcmodule.c:gc_str                                        static PyObject *gc_str
+Python/_io/_iomodule.c:_PyIO_empty_str                          PyObject *_PyIO_empty_str
+Python/_io/_iomodule.c:_PyIO_str_close                          PyObject *_PyIO_str_close
+Python/_io/_iomodule.c:_PyIO_str_closed                         PyObject *_PyIO_str_closed
+Python/_io/_iomodule.c:_PyIO_str_decode                         PyObject *_PyIO_str_decode
+Python/_io/_iomodule.c:_PyIO_str_encode                         PyObject *_PyIO_str_encode
+Python/_io/_iomodule.c:_PyIO_str_fileno                         PyObject *_PyIO_str_fileno
+Python/_io/_iomodule.c:_PyIO_str_flush                          PyObject *_PyIO_str_flush
+Python/_io/_iomodule.c:_PyIO_str_getstate                       PyObject *_PyIO_str_getstate
+Python/_io/_iomodule.c:_PyIO_str_isatty                         PyObject *_PyIO_str_isatty
+Python/_io/_iomodule.c:_PyIO_str_newlines                       PyObject *_PyIO_str_newlines
+Python/_io/_iomodule.c:_PyIO_str_nl                             PyObject *_PyIO_str_nl
+Python/_io/_iomodule.c:_PyIO_str_peek                           PyObject *_PyIO_str_peek
+Python/_io/_iomodule.c:_PyIO_str_read                           PyObject *_PyIO_str_read
+Python/_io/_iomodule.c:_PyIO_str_read1                          PyObject *_PyIO_str_read1
+Python/_io/_iomodule.c:_PyIO_str_readable                       PyObject *_PyIO_str_readable
+Python/_io/_iomodule.c:_PyIO_str_readall                        PyObject *_PyIO_str_readall
+Python/_io/_iomodule.c:_PyIO_str_readinto                       PyObject *_PyIO_str_readinto
+Python/_io/_iomodule.c:_PyIO_str_readline                       PyObject *_PyIO_str_readline
+Python/_io/_iomodule.c:_PyIO_str_reset                          PyObject *_PyIO_str_reset
+Python/_io/_iomodule.c:_PyIO_str_seek                           PyObject *_PyIO_str_seek
+Python/_io/_iomodule.c:_PyIO_str_seekable                       PyObject *_PyIO_str_seekable
+Python/_io/_iomodule.c:_PyIO_str_setstate                       PyObject *_PyIO_str_setstate
+Python/_io/_iomodule.c:_PyIO_str_tell                           PyObject *_PyIO_str_tell
+Python/_io/_iomodule.c:_PyIO_str_truncate                       PyObject *_PyIO_str_truncate
+Python/_io/_iomodule.c:_PyIO_str_writable                       PyObject *_PyIO_str_writable
+Python/_io/_iomodule.c:_PyIO_str_write                          PyObject *_PyIO_str_write
+Python/_threadmodule.c:str_dict                                 static PyObject *str_dict
+Python/gcmodule.c:gc_str                                        static PyObject *gc_str
 Objects/classobject.c:instancemethod_get_doc():docstr            static PyObject *docstr
 Objects/classobject.c:method_get_doc():docstr                    static PyObject *docstr
 Objects/codeobject.c:PyCode_NewEmpty():emptystring               static PyObject *emptystring
@@ -222,65 +222,65 @@ Modules/_collectionsmodule.c:_count_elements():PyId_get          _Py_IDENTIFIER(
 Modules/_collectionsmodule.c:defdict_reduce():PyId_items         _Py_IDENTIFIER(items)
 Modules/_dbmmodule.c:dbm__exit__():PyId_close                    _Py_IDENTIFIER(close)
 Modules/_gdbmmodule.c:dbm__exit__():PyId_close                   _Py_IDENTIFIER(close)
-Modules/_io/_iomodule.c:_io_open_impl():PyId__blksize            _Py_IDENTIFIER(_blksize)
-Modules/_io/_iomodule.c:_io_open_impl():PyId_isatty              _Py_IDENTIFIER(isatty)
-Modules/_io/_iomodule.c:_io_open_impl():PyId_mode                _Py_IDENTIFIER(mode)
-Modules/_io/bufferedio.c:PyId__dealloc_warn                      _Py_IDENTIFIER(_dealloc_warn)
-Modules/_io/bufferedio.c:PyId_close                              _Py_IDENTIFIER(close)
-Modules/_io/bufferedio.c:PyId_flush                              _Py_IDENTIFIER(flush)
-Modules/_io/bufferedio.c:PyId_isatty                             _Py_IDENTIFIER(isatty)
-Modules/_io/bufferedio.c:PyId_mode                               _Py_IDENTIFIER(mode)
-Modules/_io/bufferedio.c:PyId_name                               _Py_IDENTIFIER(name)
-Modules/_io/bufferedio.c:PyId_peek                               _Py_IDENTIFIER(peek)
-Modules/_io/bufferedio.c:PyId_read                               _Py_IDENTIFIER(read)
-Modules/_io/bufferedio.c:PyId_read1                              _Py_IDENTIFIER(read1)
-Modules/_io/bufferedio.c:PyId_readable                           _Py_IDENTIFIER(readable)
-Modules/_io/bufferedio.c:PyId_readinto                           _Py_IDENTIFIER(readinto)
-Modules/_io/bufferedio.c:PyId_readinto1                          _Py_IDENTIFIER(readinto1)
-Modules/_io/bufferedio.c:PyId_writable                           _Py_IDENTIFIER(writable)
-Modules/_io/bufferedio.c:PyId_write                              _Py_IDENTIFIER(write)
-Modules/_io/fileio.c:PyId_name                                   _Py_IDENTIFIER(name)
-Modules/_io/iobase.c:PyId___IOBase_closed                        _Py_IDENTIFIER(__IOBase_closed)
-Modules/_io/iobase.c:PyId_read                                   _Py_IDENTIFIER(read)
-Modules/_io/iobase.c:_io__IOBase_tell_impl():PyId_seek           _Py_IDENTIFIER(seek)
-Modules/_io/iobase.c:_io__RawIOBase_read_impl():PyId_readall     _Py_IDENTIFIER(readall)
-Modules/_io/iobase.c:iobase_finalize():PyId__finalizing          _Py_IDENTIFIER(_finalizing)
-Modules/_io/textio.c:PyId__dealloc_warn                          _Py_IDENTIFIER(_dealloc_warn)
-Modules/_io/textio.c:PyId_close                                  _Py_IDENTIFIER(close)
-Modules/_io/textio.c:PyId_decode                                 _Py_IDENTIFIER(decode)
-Modules/_io/textio.c:PyId_fileno                                 _Py_IDENTIFIER(fileno)
-Modules/_io/textio.c:PyId_flush                                  _Py_IDENTIFIER(flush)
-Modules/_io/textio.c:PyId_isatty                                 _Py_IDENTIFIER(isatty)
-Modules/_io/textio.c:PyId_mode                                   _Py_IDENTIFIER(mode)
-Modules/_io/textio.c:PyId_name                                   _Py_IDENTIFIER(name)
-Modules/_io/textio.c:PyId_raw                                    _Py_IDENTIFIER(raw)
-Modules/_io/textio.c:PyId_read                                   _Py_IDENTIFIER(read)
-Modules/_io/textio.c:PyId_readable                               _Py_IDENTIFIER(readable)
-Modules/_io/textio.c:PyId_replace                                _Py_IDENTIFIER(replace)
-Modules/_io/textio.c:PyId_reset                                  _Py_IDENTIFIER(reset)
-Modules/_io/textio.c:PyId_seek                                   _Py_IDENTIFIER(seek)
-Modules/_io/textio.c:PyId_seekable                               _Py_IDENTIFIER(seekable)
-Modules/_io/textio.c:PyId_setstate                               _Py_IDENTIFIER(setstate)
-Modules/_io/textio.c:PyId_strict                                 _Py_IDENTIFIER(strict)
-Modules/_io/textio.c:PyId_tell                                   _Py_IDENTIFIER(tell)
-Modules/_io/textio.c:PyId_writable                               _Py_IDENTIFIER(writable)
+Python/_io/_iomodule.c:_io_open_impl():PyId__blksize            _Py_IDENTIFIER(_blksize)
+Python/_io/_iomodule.c:_io_open_impl():PyId_isatty              _Py_IDENTIFIER(isatty)
+Python/_io/_iomodule.c:_io_open_impl():PyId_mode                _Py_IDENTIFIER(mode)
+Python/_io/bufferedio.c:PyId__dealloc_warn                      _Py_IDENTIFIER(_dealloc_warn)
+Python/_io/bufferedio.c:PyId_close                              _Py_IDENTIFIER(close)
+Python/_io/bufferedio.c:PyId_flush                              _Py_IDENTIFIER(flush)
+Python/_io/bufferedio.c:PyId_isatty                             _Py_IDENTIFIER(isatty)
+Python/_io/bufferedio.c:PyId_mode                               _Py_IDENTIFIER(mode)
+Python/_io/bufferedio.c:PyId_name                               _Py_IDENTIFIER(name)
+Python/_io/bufferedio.c:PyId_peek                               _Py_IDENTIFIER(peek)
+Python/_io/bufferedio.c:PyId_read                               _Py_IDENTIFIER(read)
+Python/_io/bufferedio.c:PyId_read1                              _Py_IDENTIFIER(read1)
+Python/_io/bufferedio.c:PyId_readable                           _Py_IDENTIFIER(readable)
+Python/_io/bufferedio.c:PyId_readinto                           _Py_IDENTIFIER(readinto)
+Python/_io/bufferedio.c:PyId_readinto1                          _Py_IDENTIFIER(readinto1)
+Python/_io/bufferedio.c:PyId_writable                           _Py_IDENTIFIER(writable)
+Python/_io/bufferedio.c:PyId_write                              _Py_IDENTIFIER(write)
+Python/_io/fileio.c:PyId_name                                   _Py_IDENTIFIER(name)
+Python/_io/iobase.c:PyId___IOBase_closed                        _Py_IDENTIFIER(__IOBase_closed)
+Python/_io/iobase.c:PyId_read                                   _Py_IDENTIFIER(read)
+Python/_io/iobase.c:_io__IOBase_tell_impl():PyId_seek           _Py_IDENTIFIER(seek)
+Python/_io/iobase.c:_io__RawIOBase_read_impl():PyId_readall     _Py_IDENTIFIER(readall)
+Python/_io/iobase.c:iobase_finalize():PyId__finalizing          _Py_IDENTIFIER(_finalizing)
+Python/_io/textio.c:PyId__dealloc_warn                          _Py_IDENTIFIER(_dealloc_warn)
+Python/_io/textio.c:PyId_close                                  _Py_IDENTIFIER(close)
+Python/_io/textio.c:PyId_decode                                 _Py_IDENTIFIER(decode)
+Python/_io/textio.c:PyId_fileno                                 _Py_IDENTIFIER(fileno)
+Python/_io/textio.c:PyId_flush                                  _Py_IDENTIFIER(flush)
+Python/_io/textio.c:PyId_isatty                                 _Py_IDENTIFIER(isatty)
+Python/_io/textio.c:PyId_mode                                   _Py_IDENTIFIER(mode)
+Python/_io/textio.c:PyId_name                                   _Py_IDENTIFIER(name)
+Python/_io/textio.c:PyId_raw                                    _Py_IDENTIFIER(raw)
+Python/_io/textio.c:PyId_read                                   _Py_IDENTIFIER(read)
+Python/_io/textio.c:PyId_readable                               _Py_IDENTIFIER(readable)
+Python/_io/textio.c:PyId_replace                                _Py_IDENTIFIER(replace)
+Python/_io/textio.c:PyId_reset                                  _Py_IDENTIFIER(reset)
+Python/_io/textio.c:PyId_seek                                   _Py_IDENTIFIER(seek)
+Python/_io/textio.c:PyId_seekable                               _Py_IDENTIFIER(seekable)
+Python/_io/textio.c:PyId_setstate                               _Py_IDENTIFIER(setstate)
+Python/_io/textio.c:PyId_strict                                 _Py_IDENTIFIER(strict)
+Python/_io/textio.c:PyId_tell                                   _Py_IDENTIFIER(tell)
+Python/_io/textio.c:PyId_writable                               _Py_IDENTIFIER(writable)
 Modules/_operator.c:methodcaller_reduce():PyId_partial           _Py_IDENTIFIER(partial)
 Modules/_pickle.c:do_append():PyId_extend                        _Py_IDENTIFIER(extend)
 Modules/_pickle.c:load_build():PyId___setstate__                 _Py_IDENTIFIER(__setstate__)
-Modules/_threadmodule.c:PyId_flush                               _Py_IDENTIFIER(flush)
-Modules/_threadmodule.c:PyId_stderr                              _Py_IDENTIFIER(stderr)
+Python/_threadmodule.c:PyId_flush                               _Py_IDENTIFIER(flush)
+Python/_threadmodule.c:PyId_stderr                              _Py_IDENTIFIER(stderr)
 Modules/arraymodule.c:array_arrayiterator___reduce___impl():PyId_iter _Py_IDENTIFIER(iter)
-Modules/faulthandler.c:PyId_enable                               _Py_IDENTIFIER(enable)
-Modules/faulthandler.c:PyId_fileno                               _Py_IDENTIFIER(fileno)
-Modules/faulthandler.c:PyId_flush                                _Py_IDENTIFIER(flush)
-Modules/faulthandler.c:PyId_stderr                               _Py_IDENTIFIER(stderr)
+Python/faulthandler.c:PyId_enable                               _Py_IDENTIFIER(enable)
+Python/faulthandler.c:PyId_fileno                               _Py_IDENTIFIER(fileno)
+Python/faulthandler.c:PyId_flush                                _Py_IDENTIFIER(flush)
+Python/faulthandler.c:PyId_stderr                               _Py_IDENTIFIER(stderr)
 Modules/itertoolsmodule.c:itertools_tee_impl():PyId___copy__     _Py_IDENTIFIER(__copy__)
 Modules/itertoolsmodule.c:zip_longest_new():PyId_fillvalue       _Py_IDENTIFIER(fillvalue)
-Modules/main.c:pymain_sys_path_add_path0():PyId_path             _Py_IDENTIFIER(path)
-Modules/posixmodule.c:DirEntry_test_mode():PyId_st_mode          _Py_IDENTIFIER(st_mode)
-Modules/posixmodule.c:PyOS_FSPath():PyId___fspath__              _Py_IDENTIFIER(__fspath__)
-Modules/posixmodule.c:path_converter():PyId___fspath__           _Py_IDENTIFIER(__fspath__)
-Modules/posixmodule.c:wait_helper():PyId_struct_rusage           _Py_IDENTIFIER(struct_rusage)
+Python/main.c:pymain_sys_path_add_path0():PyId_path             _Py_IDENTIFIER(path)
+Python/posixmodule.c:DirEntry_test_mode():PyId_st_mode          _Py_IDENTIFIER(st_mode)
+Python/posixmodule.c:PyOS_FSPath():PyId___fspath__              _Py_IDENTIFIER(__fspath__)
+Python/posixmodule.c:path_converter():PyId___fspath__           _Py_IDENTIFIER(__fspath__)
+Python/posixmodule.c:wait_helper():PyId_struct_rusage           _Py_IDENTIFIER(struct_rusage)
 Modules/timemodule.c:time_strptime():PyId__strptime_time         _Py_IDENTIFIER(_strptime_time)
 Objects/abstract.c:PyMapping_Items():PyId_items                  _Py_IDENTIFIER(items)
 Objects/abstract.c:PyMapping_Keys():PyId_keys                    _Py_IDENTIFIER(keys)
@@ -568,31 +568,31 @@ Modules/_functoolsmodule.c:keyobject_type                        static PyTypeOb
 Modules/_functoolsmodule.c:lru_cache_type                        static PyTypeObject lru_cache_type
 Modules/_functoolsmodule.c:lru_list_elem_type                    static PyTypeObject lru_list_elem_type
 Modules/_functoolsmodule.c:partial_type                          static PyTypeObject partial_type
-Modules/_io/bufferedio.c:PyBufferedIOBase_Type                   PyTypeObject PyBufferedIOBase_Type
-Modules/_io/bufferedio.c:PyBufferedRWPair_Type                   PyTypeObject PyBufferedRWPair_Type
-Modules/_io/bufferedio.c:PyBufferedRandom_Type                   PyTypeObject PyBufferedRandom_Type
-Modules/_io/bufferedio.c:PyBufferedReader_Type                   PyTypeObject PyBufferedReader_Type
-Modules/_io/bufferedio.c:PyBufferedWriter_Type                   PyTypeObject PyBufferedWriter_Type
-Modules/_io/bytesio.c:PyBytesIO_Type                             PyTypeObject PyBytesIO_Type
-Modules/_io/bytesio.c:_PyBytesIOBuffer_Type                      PyTypeObject _PyBytesIOBuffer_Type
-Modules/_io/fileio.c:PyFileIO_Type                               PyTypeObject PyFileIO_Type
-Modules/_io/iobase.c:PyIOBase_Type                               PyTypeObject PyIOBase_Type
-Modules/_io/iobase.c:PyRawIOBase_Type                            PyTypeObject PyRawIOBase_Type
-Modules/_io/stringio.c:PyStringIO_Type                           PyTypeObject PyStringIO_Type
-Modules/_io/textio.c:PyIncrementalNewlineDecoder_Type            PyTypeObject PyIncrementalNewlineDecoder_Type
-Modules/_io/textio.c:PyTextIOBase_Type                           PyTypeObject PyTextIOBase_Type
-Modules/_io/textio.c:PyTextIOWrapper_Type                        PyTypeObject PyTextIOWrapper_Type
+Python/_io/bufferedio.c:PyBufferedIOBase_Type                   PyTypeObject PyBufferedIOBase_Type
+Python/_io/bufferedio.c:PyBufferedRWPair_Type                   PyTypeObject PyBufferedRWPair_Type
+Python/_io/bufferedio.c:PyBufferedRandom_Type                   PyTypeObject PyBufferedRandom_Type
+Python/_io/bufferedio.c:PyBufferedReader_Type                   PyTypeObject PyBufferedReader_Type
+Python/_io/bufferedio.c:PyBufferedWriter_Type                   PyTypeObject PyBufferedWriter_Type
+Python/_io/bytesio.c:PyBytesIO_Type                             PyTypeObject PyBytesIO_Type
+Python/_io/bytesio.c:_PyBytesIOBuffer_Type                      PyTypeObject _PyBytesIOBuffer_Type
+Python/_io/fileio.c:PyFileIO_Type                               PyTypeObject PyFileIO_Type
+Python/_io/iobase.c:PyIOBase_Type                               PyTypeObject PyIOBase_Type
+Python/_io/iobase.c:PyRawIOBase_Type                            PyTypeObject PyRawIOBase_Type
+Python/_io/stringio.c:PyStringIO_Type                           PyTypeObject PyStringIO_Type
+Python/_io/textio.c:PyIncrementalNewlineDecoder_Type            PyTypeObject PyIncrementalNewlineDecoder_Type
+Python/_io/textio.c:PyTextIOBase_Type                           PyTypeObject PyTextIOBase_Type
+Python/_io/textio.c:PyTextIOWrapper_Type                        PyTypeObject PyTextIOWrapper_Type
 Modules/_operator.c:attrgetter_type                              static PyTypeObject attrgetter_type
 Modules/_operator.c:itemgetter_type                              static PyTypeObject itemgetter_type
 Modules/_operator.c:methodcaller_type                            static PyTypeObject methodcaller_type
 Modules/_sre.c:Match_Type                                        static PyTypeObject Match_Type
 Modules/_sre.c:Pattern_Type                                      static PyTypeObject Pattern_Type
 Modules/_sre.c:Scanner_Type                                      static PyTypeObject Scanner_Type
-Modules/_threadmodule.c:ExceptHookArgsType                       static PyTypeObject ExceptHookArgsType
-Modules/_threadmodule.c:Locktype                                 static PyTypeObject Locktype
-Modules/_threadmodule.c:RLocktype                                static PyTypeObject RLocktype
-Modules/_threadmodule.c:localdummytype                           static PyTypeObject localdummytype
-Modules/_threadmodule.c:localtype                                static PyTypeObject localtype
+Python/_threadmodule.c:ExceptHookArgsType                       static PyTypeObject ExceptHookArgsType
+Python/_threadmodule.c:Locktype                                 static PyTypeObject Locktype
+Python/_threadmodule.c:RLocktype                                static PyTypeObject RLocktype
+Python/_threadmodule.c:localdummytype                           static PyTypeObject localdummytype
+Python/_threadmodule.c:localtype                                static PyTypeObject localtype
 Modules/itertoolsmodule.c:_grouper_type                          static PyTypeObject _grouper_type
 Modules/itertoolsmodule.c:accumulate_type                        static PyTypeObject accumulate_type
 Modules/itertoolsmodule.c:chain_type                             static PyTypeObject chain_type
@@ -613,7 +613,7 @@ Modules/itertoolsmodule.c:takewhile_type                         static PyTypeOb
 Modules/itertoolsmodule.c:tee_type                               static PyTypeObject tee_type
 Modules/itertoolsmodule.c:teedataobject_type                     static PyTypeObject teedataobject_type
 Modules/itertoolsmodule.c:ziplongest_type                        static PyTypeObject ziplongest_type
-Modules/signalmodule.c:SiginfoType                               static PyTypeObject SiginfoType
+Python/signalmodule.c:SiginfoType                               static PyTypeObject SiginfoType
 Modules/timemodule.c:StructTimeType                              static PyTypeObject StructTimeType
 Modules/xxsubtype.c:spamdict_type                                static PyTypeObject spamdict_type
 Modules/xxsubtype.c:spamlist_type                                static PyTypeObject spamlist_type
@@ -866,19 +866,19 @@ Python/traceback.c:PyTraceBack_Type                              PyTypeObject Py
 # _PyArg_Parser (147)
 Modules/_blake2/clinic/blake2b_impl.c.h:py_blake2b_new():_parser static _PyArg_Parser _parser
 Modules/_blake2/clinic/blake2s_impl.c.h:py_blake2s_new():_parser static _PyArg_Parser _parser
-Modules/_io/clinic/_iomodule.c.h:_io_open():_parser              static _PyArg_Parser _parser
-Modules/_io/clinic/_iomodule.c.h:_io_open_code():_parser         static _PyArg_Parser _parser
-Modules/_io/clinic/bufferedio.c.h:_io_BufferedRandom___init__():_parser static _PyArg_Parser _parser
-Modules/_io/clinic/bufferedio.c.h:_io_BufferedReader___init__():_parser static _PyArg_Parser _parser
-Modules/_io/clinic/bufferedio.c.h:_io_BufferedWriter___init__():_parser static _PyArg_Parser _parser
-Modules/_io/clinic/bytesio.c.h:_io_BytesIO___init__():_parser    static _PyArg_Parser _parser
-Modules/_io/clinic/fileio.c.h:_io_FileIO___init__():_parser      static _PyArg_Parser _parser
-Modules/_io/clinic/stringio.c.h:_io_StringIO___init__():_parser  static _PyArg_Parser _parser
-Modules/_io/clinic/textio.c.h:_io_IncrementalNewlineDecoder___init__():_parser static _PyArg_Parser _parser
-Modules/_io/clinic/textio.c.h:_io_IncrementalNewlineDecoder_decode():_parser static _PyArg_Parser _parser
-Modules/_io/clinic/textio.c.h:_io_TextIOWrapper___init__():_parser static _PyArg_Parser _parser
-Modules/_io/clinic/textio.c.h:_io_TextIOWrapper_reconfigure():_parser static _PyArg_Parser _parser
-Modules/_io/clinic/winconsoleio.c.h:_io__WindowsConsoleIO___init__():_parser static _PyArg_Parser _parser
+Python/_io/clinic/_iomodule.c.h:_io_open():_parser              static _PyArg_Parser _parser
+Python/_io/clinic/_iomodule.c.h:_io_open_code():_parser         static _PyArg_Parser _parser
+Python/_io/clinic/bufferedio.c.h:_io_BufferedRandom___init__():_parser static _PyArg_Parser _parser
+Python/_io/clinic/bufferedio.c.h:_io_BufferedReader___init__():_parser static _PyArg_Parser _parser
+Python/_io/clinic/bufferedio.c.h:_io_BufferedWriter___init__():_parser static _PyArg_Parser _parser
+Python/_io/clinic/bytesio.c.h:_io_BytesIO___init__():_parser    static _PyArg_Parser _parser
+Python/_io/clinic/fileio.c.h:_io_FileIO___init__():_parser      static _PyArg_Parser _parser
+Python/_io/clinic/stringio.c.h:_io_StringIO___init__():_parser  static _PyArg_Parser _parser
+Python/_io/clinic/textio.c.h:_io_IncrementalNewlineDecoder___init__():_parser static _PyArg_Parser _parser
+Python/_io/clinic/textio.c.h:_io_IncrementalNewlineDecoder_decode():_parser static _PyArg_Parser _parser
+Python/_io/clinic/textio.c.h:_io_TextIOWrapper___init__():_parser static _PyArg_Parser _parser
+Python/_io/clinic/textio.c.h:_io_TextIOWrapper_reconfigure():_parser static _PyArg_Parser _parser
+Python/_io/clinic/winconsoleio.c.h:_io__WindowsConsoleIO___init__():_parser static _PyArg_Parser _parser
 Modules/_multiprocessing/clinic/posixshmem.c.h:_posixshmem_shm_open():_parser static _PyArg_Parser _parser
 Modules/_multiprocessing/clinic/posixshmem.c.h:_posixshmem_shm_unlink():_parser static _PyArg_Parser _parser
 Modules/cjkcodecs/clinic/multibytecodec.c.h:_multibytecodec_MultibyteCodec_decode():_parser static _PyArg_Parser _parser

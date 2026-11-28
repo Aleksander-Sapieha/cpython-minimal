@@ -1053,6 +1053,7 @@ build_os
 build_vendor
 build_cpu
 build
+MINIMAL_BUILD
 HAS_GIT
 GITBRANCH
 GITTAG
@@ -3717,6 +3718,13 @@ fi
 
 
 ac_config_headers="$ac_config_headers pyconfig.h"
+
+
+if test -f "$srcdir/Modules/Setup.bootstrap.in"; then
+  MINIMAL_BUILD=no
+else
+  MINIMAL_BUILD=yes
+fi
 
 
 
@@ -35082,7 +35090,6 @@ SRCDIRS="\
   Modules/_ctypes \
   Modules/_decimal \
   Modules/_hacl \
-  Modules/_io \
   Modules/_multiprocessing \
   Modules/_remote_debugging \
   Modules/_sqlite \
@@ -35102,6 +35109,7 @@ SRCDIRS="\
   Parser/lexer \
   Programs \
   Python \
+  Python/_io \
   Python/frozen_modules"
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for build directories" >&5
 printf %s "checking for build directories... " >&6; }
@@ -36366,7 +36374,7 @@ fi
   if test "x$py_cv_module__io" = xyes
 then :
 
-    as_fn_append MODULE_BLOCK "MODULE__IO_CFLAGS=-I\$(srcdir)/Modules/_io$as_nl"
+    as_fn_append MODULE_BLOCK "MODULE__IO_CFLAGS=-I\$(srcdir)/Python/_io$as_nl"
 
 
 fi
@@ -39484,10 +39492,12 @@ fi
 # generate output files
 ac_config_files="$ac_config_files Makefile.pre Misc/python.pc Misc/python-embed.pc Misc/python-config.sh"
 
-ac_config_files="$ac_config_files Modules/Setup.bootstrap Modules/Setup.stdlib"
+if test "$MINIMAL_BUILD" != yes; then
+  ac_config_files="$ac_config_files Modules/Setup.bootstrap Modules/Setup.stdlib"
 
-ac_config_files="$ac_config_files Modules/ld_so_aix"
+  ac_config_files="$ac_config_files Modules/ld_so_aix"
 
+fi
 # Generate files like pyconfig.h
 cat >confcache <<\_ACEOF
 # This file is a shell script that caches the results of configure
@@ -41137,18 +41147,23 @@ printf "%s\n" "$as_me: WARNING: unrecognized options: $ac_unrecognized_opts" >&2
 fi
 
 
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: creating Modules/Setup.local" >&5
-printf "%s\n" "$as_me: creating Modules/Setup.local" >&6;}
-if test ! -f Modules/Setup.local
-then
-	echo "# Edit this file for local setup changes" >Modules/Setup.local
-fi
-
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: creating Makefile" >&5
 printf "%s\n" "$as_me: creating Makefile" >&6;}
-$SHELL $srcdir/Modules/makesetup -c $srcdir/Modules/config.c.in \
-			-s Modules \
-			Modules/Setup.local Modules/Setup.stdlib -b Modules/Setup.bootstrap $srcdir/Modules/Setup
+if test "$MINIMAL_BUILD" = yes; then
+  $SHELL $srcdir/Tools/build/makesetup -c $srcdir/Python/config.c.in \
+      -s . \
+      $srcdir/Python/Setup.empty -b $srcdir/Python/Setup.empty
+else
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: creating Modules/Setup.local" >&5
+printf "%s\n" "$as_me: creating Modules/Setup.local" >&6;}
+  if test ! -f Modules/Setup.local
+  then
+      echo "# Edit this file for local setup changes" >Modules/Setup.local
+  fi
+  $SHELL $srcdir/Tools/build/makesetup -c $srcdir/Python/config.c.in \
+      -s Modules \
+      Modules/Setup.local Modules/Setup.stdlib -b Modules/Setup.bootstrap $srcdir/Modules/Setup
+fi
 if test $? -ne 0; then
   as_fn_error $? "makesetup failed" "$LINENO" 5
 fi

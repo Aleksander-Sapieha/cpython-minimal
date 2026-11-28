@@ -29,7 +29,7 @@ PyAPI_FUNC(int) Py_AtExit(void (*func)(void));
 
 PyAPI_FUNC(void) _Py_NO_RETURN Py_Exit(int);
 
-/* Bootstrap __main__ (defined in Modules/main.c) */
+/* Bootstrap __main__ (defined in Python/main.c) */
 PyAPI_FUNC(int) Py_Main(int argc, wchar_t **argv);
 PyAPI_FUNC(int) Py_BytesMain(int argc, char **argv);
 

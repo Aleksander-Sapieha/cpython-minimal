@@ -140,6 +140,13 @@ fi
 AC_CONFIG_SRCDIR([Include/object.h])
 AC_CONFIG_HEADERS([pyconfig.h])
 
+if test -f "$srcdir/Modules/Setup.bootstrap.in"; then
+  MINIMAL_BUILD=no
+else
+  MINIMAL_BUILD=yes
+fi
+AC_SUBST([MINIMAL_BUILD])
+
 AC_CANONICAL_HOST
 AC_SUBST([build])
 AC_SUBST([host])
@@ -8028,7 +8035,6 @@ SRCDIRS="\
   Modules/_ctypes \
   Modules/_decimal \
   Modules/_hacl \
-  Modules/_io \
   Modules/_multiprocessing \
   Modules/_remote_debugging \
   Modules/_sqlite \
@@ -8048,6 +8054,7 @@ SRCDIRS="\
   Parser/lexer \
   Programs \
   Python \
+  Python/_io \
   Python/frozen_modules"
 AC_MSG_CHECKING([for build directories])
 for dir in $SRCDIRS; do
@@ -8721,7 +8728,7 @@ AC_DEFUN([PY_STDLIB_MOD_SIMPLE], [
 ])
 
 dnl static modules in Modules/Setup.bootstrap
-PY_STDLIB_MOD_SIMPLE([_io], [-I\$(srcdir)/Modules/_io], [])
+PY_STDLIB_MOD_SIMPLE([_io], [-I\$(srcdir)/Python/_io], [])
 PY_STDLIB_MOD_SIMPLE([time], [], [$TIMEMODULE_LIB])
 
 dnl always enabled extension modules
@@ -9106,24 +9113,31 @@ AC_CONFIG_FILES(m4_normalize([
   Misc/python-embed.pc
   Misc/python-config.sh
 ]))
-AC_CONFIG_FILES(m4_normalize([
-  Modules/Setup.bootstrap
-  Modules/Setup.stdlib
-]))
-AC_CONFIG_FILES([Modules/ld_so_aix], [chmod +x Modules/ld_so_aix])
+if test "$MINIMAL_BUILD" != yes; then
+  AC_CONFIG_FILES(m4_normalize([
+    Modules/Setup.bootstrap
+    Modules/Setup.stdlib
+  ]))
+  AC_CONFIG_FILES([Modules/ld_so_aix], [chmod +x Modules/ld_so_aix])
+fi
 # Generate files like pyconfig.h
 AC_OUTPUT
 
-AC_MSG_NOTICE([creating Modules/Setup.local])
-if test ! -f Modules/Setup.local
-then
-	echo "# Edit this file for local setup changes" >Modules/Setup.local
-fi
-
 AC_MSG_NOTICE([creating Makefile])
-$SHELL $srcdir/Modules/makesetup -c $srcdir/Modules/config.c.in \
-			-s Modules \
-			Modules/Setup.local Modules/Setup.stdlib -b Modules/Setup.bootstrap $srcdir/Modules/Setup
+if test "$MINIMAL_BUILD" = yes; then
+  $SHELL $srcdir/Tools/build/makesetup -c $srcdir/Python/config.c.in \
+      -s . \
+      $srcdir/Python/Setup.empty -b $srcdir/Python/Setup.empty
+else
+  AC_MSG_NOTICE([creating Modules/Setup.local])
+  if test ! -f Modules/Setup.local
+  then
+      echo "# Edit this file for local setup changes" >Modules/Setup.local
+  fi
+  $SHELL $srcdir/Tools/build/makesetup -c $srcdir/Python/config.c.in \
+      -s Modules \
+      Modules/Setup.local Modules/Setup.stdlib -b Modules/Setup.bootstrap $srcdir/Modules/Setup
+fi
 if test $? -ne 0; then
   AC_MSG_ERROR([makesetup failed])
 fi

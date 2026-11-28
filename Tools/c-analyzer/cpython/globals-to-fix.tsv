@@ -311,10 +311,10 @@ Python/crossinterp_exceptions.h	-	PyExc_InterpreterNotFoundError	-
 ##-----------------------
 ## singletons
 
-Modules/_datetimemodule.c	-	zero_delta	-
-Modules/_datetimemodule.c	-	utc_timezone	-
-Modules/_datetimemodule.c	-	capi	-
-Modules/_datetimemodule.c	-	_globals	-
+Python/_datetimemodule.c	-	zero_delta	-
+Python/_datetimemodule.c	-	utc_timezone	-
+Python/_datetimemodule.c	-	capi	-
+Python/_datetimemodule.c	-	_globals	-
 Objects/boolobject.c	-	_Py_FalseStruct	-
 Objects/boolobject.c	-	_Py_TrueStruct	-
 Objects/dictobject.c	-	empty_keys_struct	-
@@ -362,13 +362,13 @@ Objects/memoryobject.c	-	bool_false	-
 ##-----------------------
 ## static types
 
-Modules/_datetimemodule.c	-	PyDateTime_DateTimeType	-
-Modules/_datetimemodule.c	-	PyDateTime_DateType	-
-Modules/_datetimemodule.c	-	PyDateTime_DeltaType	-
-Modules/_datetimemodule.c	-	PyDateTime_IsoCalendarDateType	-
-Modules/_datetimemodule.c	-	PyDateTime_TZInfoType	-
-Modules/_datetimemodule.c	-	PyDateTime_TimeType	-
-Modules/_datetimemodule.c	-	PyDateTime_TimeZoneType	-
+Python/_datetimemodule.c	-	PyDateTime_DateTimeType	-
+Python/_datetimemodule.c	-	PyDateTime_DateType	-
+Python/_datetimemodule.c	-	PyDateTime_DeltaType	-
+Python/_datetimemodule.c	-	PyDateTime_IsoCalendarDateType	-
+Python/_datetimemodule.c	-	PyDateTime_TZInfoType	-
+Python/_datetimemodule.c	-	PyDateTime_TimeType	-
+Python/_datetimemodule.c	-	PyDateTime_TimeZoneType	-
 Modules/xxmodule.c	-	Null_Type	-
 Modules/xxmodule.c	-	Str_Type	-
 Modules/xxmodule.c	-	Xxo_Type	-
@@ -394,7 +394,7 @@ Modules/xxmodule.c	-	ErrorObject	-
 ## other
 
 ## state
-Modules/_datetimemodule.c	-	_datetime_global_state	-
+Python/_datetimemodule.c	-	_datetime_global_state	-
 Modules/socketmodule.c 	- 	netdb_lock 	-
 
 

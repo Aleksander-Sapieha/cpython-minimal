@@ -8,7 +8,7 @@
 # Rather, the values listed below must be specified in the globals dict
 # used when evaluating the bytecode.
 
-# See _PyConfig_InitPathConfig in Modules/getpath.c for the execution.
+# See _PyConfig_InitPathConfig in Python/getpath.c for the execution.
 
 # ******************************************************************************
 # REQUIRED GLOBALS

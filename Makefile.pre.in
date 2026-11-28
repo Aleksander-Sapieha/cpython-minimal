@@ -87,7 +87,12 @@ INSTALL_SHARED= ${INSTALL} -m 755
 
 MKDIR_P=	@MKDIR_P@
 
-MAKESETUP=      $(srcdir)/Modules/makesetup
+MAKESETUP=      $(srcdir)/Tools/build/makesetup
+MINIMAL_BUILD=  @MINIMAL_BUILD@
+ifeq ($(wildcard $(srcdir)/Modules/Setup.bootstrap.in),)
+MINIMAL_BUILD=yes
+endif
+MODULE_MODE_FILE=.module-mode-$(MINIMAL_BUILD)
 
 # Compiler options
 OPT=		@OPT@
@@ -112,8 +117,11 @@ CONFIGURE_LDFLAGS=	@LDFLAGS@
 # values.
 PY_CFLAGS=	$(BASECFLAGS) $(OPT) $(CONFIGURE_CFLAGS) $(CFLAGS) $(EXTRA_CFLAGS)
 PY_CFLAGS_NODIST=$(CONFIGURE_CFLAGS_NODIST) $(CFLAGS_NODIST) -I$(srcdir)/Include/internal -I$(srcdir)/Include/internal/mimalloc
-# Without Lib/sysconfig, build a runtime that does not import the standard library.
-ifeq ($(wildcard $(srcdir)/Lib/sysconfig/__init__.py),)
+# Without Modules or Lib/sysconfig, build a runtime that does not import the
+# standard library.
+ifeq ($(MINIMAL_BUILD),yes)
+PY_CFLAGS_NODIST += -DPy_NO_STDLIB
+else ifeq ($(wildcard $(srcdir)/Lib/sysconfig/__init__.py),)
 PY_CFLAGS_NODIST += -DPy_NO_STDLIB
 endif
 # Both CPPFLAGS and LDFLAGS need to contain the shell's value for setup.py to
@@ -380,16 +388,16 @@ MODULE_OBJS=	\
 		Modules/config.o \
 		$(MODULE_OBJS_COMMON)
 
-IO_H=		Modules/_io/_iomodule.h
+IO_H=		Python/_io/_iomodule.h
 
 IO_OBJS=	\
-		Modules/_io/_iomodule.o \
-		Modules/_io/iobase.o \
-		Modules/_io/fileio.o \
-		Modules/_io/bufferedio.o \
-		Modules/_io/textio.o \
-		Modules/_io/bytesio.o \
-		Modules/_io/stringio.o
+		Python/_io/_iomodule.o \
+		Python/_io/iobase.o \
+		Python/_io/fileio.o \
+		Python/_io/bufferedio.o \
+		Python/_io/textio.o \
+		Python/_io/bytesio.o \
+		Python/_io/stringio.o
 
 
 ##########################################################################
@@ -796,7 +804,10 @@ LIBHACL_HMAC_HEADERS= \
 # Rules
 
 # Default target
-ifeq ($(wildcard $(srcdir)/Lib/sysconfig/__init__.py),)
+ifeq ($(MINIMAL_BUILD),yes)
+all: $(BUILDPYTHON)
+MAKE_BUILD_DESCRIPTION = Run 'make' to build the Python executable
+else ifeq ($(wildcard $(srcdir)/Lib/sysconfig/__init__.py),)
 all: $(BUILDPYTHON)
 MAKE_BUILD_DESCRIPTION = Run 'make' to build the Python executable
 else
@@ -1028,7 +1039,7 @@ platform: $(PYTHON_FOR_BUILD_DEPS) pybuilddir.txt
 
 # Create build directory and generate the sysconfig build-time data there.
 # pybuilddir.txt contains the name of the build dir and is used for
-# sys.path fixup -- see Modules/getpath.c.
+# sys.path fixup -- see Python/getpath.c.
 # Since this step runs before shared modules are built, try to avoid bootstrap
 # problems by creating a dummy pybuilddir.txt just to allow interpreter
 # initialization to succeed.  It will be overwritten by generate-posix-vars
@@ -1650,21 +1661,39 @@ Modules/Setup.bootstrap: $(srcdir)/Modules/Setup.bootstrap.in config.status
 Modules/Setup.stdlib: $(srcdir)/Modules/Setup.stdlib.in config.status
 	./config.status $@
 
+ifeq ($(MINIMAL_BUILD),yes)
 Makefile Modules/config.c Modules/config_bootstrap.c: Makefile.pre \
-				$(srcdir)/Modules/config.c.in \
+				$(srcdir)/Python/config.c.in \
+				$(MAKESETUP) \
+				$(srcdir)/Python/Setup.empty \
+				$(MODULE_MODE_FILE)
+	$(MAKESETUP) -c $(srcdir)/Python/config.c.in \
+				-s . \
+				$(srcdir)/Python/Setup.empty \
+				-b $(srcdir)/Python/Setup.empty
+	@mv config.c config_bootstrap.c Modules
+else
+Makefile Modules/config.c Modules/config_bootstrap.c: Makefile.pre \
+				$(srcdir)/Python/config.c.in \
 				$(MAKESETUP) \
 				$(srcdir)/Modules/Setup \
 				Modules/Setup.local \
 				Modules/Setup.bootstrap \
-				Modules/Setup.stdlib
-	$(MAKESETUP) -c $(srcdir)/Modules/config.c.in \
+				Modules/Setup.stdlib \
+				$(MODULE_MODE_FILE)
+	$(MAKESETUP) -c $(srcdir)/Python/config.c.in \
 				-s Modules \
 				Modules/Setup.local \
 				Modules/Setup.stdlib \
 				-b Modules/Setup.bootstrap \
 				$(srcdir)/Modules/Setup
 	@mv config.c config_bootstrap.c Modules
+endif
 	@echo "The Makefile was updated, you may need to re-run make."
+
+.module-mode-yes .module-mode-no:
+	rm -f .module-mode-yes .module-mode-no
+	touch $@
 
 .PHONY: regen-test-frozenmain
 regen-test-frozenmain: $(BUILDPYTHON)
@@ -1787,7 +1816,8 @@ FROZEN_FILES_OUT = \
 
 Programs/_freeze_module.o: Programs/_freeze_module.c Makefile
 
-Modules/getpath_noop.o: $(srcdir)/Modules/getpath_noop.c Makefile
+Modules/getpath_noop.o: $(srcdir)/Python/getpath_noop.c Makefile
+	$(CC) -c $(PY_CORE_CFLAGS) -o $@ $<
 
 Programs/_freeze_module: Programs/_freeze_module.o Modules/getpath_noop.o $(BOOTSTRAP_LIBRARY_OBJS)
 	$(LINKCC) $(PY_CORE_LDFLAGS) -o $@ Programs/_freeze_module.o Modules/getpath_noop.o $(BOOTSTRAP_LIBRARY_OBJS) $(LIBS) $(BOOTSTRAP_MODLIBS) $(SYSLIBS)
@@ -1795,8 +1825,8 @@ Programs/_freeze_module: Programs/_freeze_module.o Modules/getpath_noop.o $(BOOT
 	@echo "none" > ./pybuilddir.txt
 
 # We manually freeze getpath.py rather than through freeze_modules
-Python/frozen_modules/getpath.h: Modules/getpath.py $(FREEZE_MODULE_BOOTSTRAP_DEPS)
-	$(FREEZE_MODULE_BOOTSTRAP) getpath $(srcdir)/Modules/getpath.py Python/frozen_modules/getpath.h
+Python/frozen_modules/getpath.h: $(srcdir)/Python/getpath.py $(FREEZE_MODULE_BOOTSTRAP_DEPS)
+	$(FREEZE_MODULE_BOOTSTRAP) getpath $(srcdir)/Python/getpath.py Python/frozen_modules/getpath.h
 
 # In the core-only source tree the frozen headers are supplied inputs, since
 # the corresponding Lib sources are absent. Full source trees retain the
@@ -1950,9 +1980,9 @@ Modules/getbuildinfo.o: $(PARSER_OBJS) \
 		$(MODULE_OBJS) \
 		$(MODOBJS) \
 		$(DTRACE_OBJS) \
-		$(srcdir)/Modules/getbuildinfo.c
+		$(srcdir)/Python/getbuildinfo.c
 	$(CC) -c $(PY_CORE_CFLAGS) $(GETBUILDINFO_CFLAGS) \
-	      -o $@ $(srcdir)/Modules/getbuildinfo.c
+	      -o $@ $(srcdir)/Python/getbuildinfo.c
 
 # Separate object for the build helper programs: it must not depend on
 # $(MODOBJS), which may in turn depend on the helpers' output.
@@ -1961,16 +1991,16 @@ Modules/getbuildinfo_bootstrap.o: $(PARSER_OBJS) \
 		$(PYTHON_OBJS) \
 		$(MODULE_OBJS_COMMON) \
 		$(BOOTSTRAP_MODOBJS) \
-		$(srcdir)/Modules/getbuildinfo.c
+		$(srcdir)/Python/getbuildinfo.c
 	$(CC) -c $(PY_CORE_CFLAGS) $(GETBUILDINFO_CFLAGS) \
-	      -o $@ $(srcdir)/Modules/getbuildinfo.c
+	      -o $@ $(srcdir)/Python/getbuildinfo.c
 
 GETBUILDINFO_CFLAGS= \
 	      -DGITVERSION="\"`LC_ALL=C $(GITVERSION)`\"" \
 	      -DGITTAG="\"`LC_ALL=C $(GITTAG)`\"" \
 	      -DGITBRANCH="\"`LC_ALL=C $(GITBRANCH)`\""
 
-Modules/getpath.o: $(srcdir)/Modules/getpath.c Python/frozen_modules/getpath.h Makefile $(PYTHON_HEADERS)
+Modules/getpath.o: $(srcdir)/Python/getpath.c Python/frozen_modules/getpath.h Makefile $(PYTHON_HEADERS)
 	$(CC) -c $(PY_CORE_CFLAGS) -DPYTHONPATH='"$(PYTHONPATH)"' \
 		-DPREFIX='"$(host_prefix)"' \
 		-DEXEC_PREFIX='"$(host_exec_prefix)"' \
@@ -1978,7 +2008,13 @@ Modules/getpath.o: $(srcdir)/Modules/getpath.c Python/frozen_modules/getpath.h M
 		-DVPATH='"$(VPATH)"' \
 		-DPLATLIBDIR='"$(PLATLIBDIR)"' \
 		-DPYTHONFRAMEWORK='"$(PYTHONFRAMEWORK)"' \
-		-o $@ $(srcdir)/Modules/getpath.c
+		-o $@ $(srcdir)/Python/getpath.c
+
+Modules/main.o: $(srcdir)/Python/main.c $(PYTHON_HEADERS)
+	$(CC) -c $(PY_CORE_CFLAGS) -o $@ $(srcdir)/Python/main.c
+
+Modules/gcmodule.o: $(srcdir)/Python/gcmodule.c $(srcdir)/Python/clinic/gcmodule.c.h $(PYTHON_HEADERS)
+	$(CC) -c $(PY_CORE_CFLAGS) -o $@ $(srcdir)/Python/gcmodule.c
 
 Programs/python.o: $(srcdir)/Programs/python.c
 	$(CC) -c $(PY_CORE_CFLAGS) -o $@ $(srcdir)/Programs/python.c
@@ -1988,13 +2024,13 @@ Programs/_testembed.o: $(srcdir)/Programs/_testembed.c Programs/test_frozenmain.
 
 Modules/_sre/sre.o: $(srcdir)/Modules/_sre/sre.c $(srcdir)/Modules/_sre/sre.h $(srcdir)/Modules/_sre/sre_constants.h $(srcdir)/Modules/_sre/sre_lib.h
 
-Modules/posixmodule.o: $(srcdir)/Modules/posixmodule.c $(srcdir)/Modules/posixmodule.h
+Python/posixmodule.o: $(srcdir)/Python/posixmodule.c $(srcdir)/Python/posixmodule.h
 
 Modules/grpmodule.o: $(srcdir)/Modules/grpmodule.c $(srcdir)/Modules/posixmodule.h
 
 Modules/pwdmodule.o: $(srcdir)/Modules/pwdmodule.c $(srcdir)/Modules/posixmodule.h
 
-Modules/signalmodule.o: $(srcdir)/Modules/signalmodule.c $(srcdir)/Modules/posixmodule.h
+Python/signalmodule.o: $(srcdir)/Python/signalmodule.c $(srcdir)/Python/posixmodule.h
 
 Modules/_interpretersmodule.o: $(srcdir)/Modules/_interpretersmodule.c $(srcdir)/Modules/_interpreters_common.h
 
@@ -3090,15 +3126,17 @@ libainstall: all scripts Misc/python-install.pc Misc/python-embed-install.pc
 		done; \
 	fi
 	$(INSTALL_DATA) Modules/config.c $(DESTDIR)$(LIBPL)/config.c
-	$(INSTALL_DATA) $(srcdir)/Modules/config.c.in $(DESTDIR)$(LIBPL)/config.c.in
+	$(INSTALL_DATA) $(srcdir)/Python/config.c.in $(DESTDIR)$(LIBPL)/config.c.in
 	$(INSTALL_DATA) Makefile $(DESTDIR)$(LIBPL)/Makefile
+ifneq ($(MINIMAL_BUILD),yes)
 	$(INSTALL_DATA) $(srcdir)/Modules/Setup $(DESTDIR)$(LIBPL)/Setup
 	$(INSTALL_DATA) Modules/Setup.bootstrap $(DESTDIR)$(LIBPL)/Setup.bootstrap
 	$(INSTALL_DATA) Modules/Setup.stdlib $(DESTDIR)$(LIBPL)/Setup.stdlib
 	$(INSTALL_DATA) Modules/Setup.local $(DESTDIR)$(LIBPL)/Setup.local
+endif
 	$(INSTALL_DATA) Misc/python-install.pc $(DESTDIR)$(LIBPC)/python-$(LDVERSION).pc
 	$(INSTALL_DATA) Misc/python-embed-install.pc $(DESTDIR)$(LIBPC)/python-$(LDVERSION)-embed.pc
-	$(INSTALL_SCRIPT) $(srcdir)/Modules/makesetup $(DESTDIR)$(LIBPL)/makesetup
+	$(INSTALL_SCRIPT) $(srcdir)/Tools/build/makesetup $(DESTDIR)$(LIBPL)/makesetup
 	$(INSTALL_SCRIPT) $(srcdir)/install-sh $(DESTDIR)$(LIBPL)/install-sh
 	$(INSTALL_SCRIPT) python-config.py $(DESTDIR)$(LIBPL)/python-config.py
 	$(INSTALL_SCRIPT) python-config $(DESTDIR)$(BINDIR)/python$(LDVERSION)-config
@@ -3565,7 +3603,7 @@ MODULE__CTYPES_TEST_DEPS=$(srcdir)/Modules/_ctypes/_ctypes_test_generated.c.h
 MODULE__CTYPES_MALLOC_CLOSURE=@MODULE__CTYPES_MALLOC_CLOSURE@
 MODULE__ELEMENTTREE_DEPS=$(srcdir)/Modules/pyexpat.c @LIBEXPAT_INTERNAL@
 MODULE__HASHLIB_DEPS=$(srcdir)/Modules/hashlib.h $(srcdir)/Modules/_openssl_mem.h
-MODULE__IO_DEPS=$(srcdir)/Modules/_io/_iomodule.h
+MODULE__IO_DEPS=$(srcdir)/Python/_io/_iomodule.h
 MODULE__REMOTE_DEBUGGING_DEPS=$(srcdir)/Modules/_remote_debugging/_remote_debugging.h $(srcdir)/Modules/_remote_debugging/binary_io.h $(srcdir)/Modules/_remote_debugging/gc_stats.h
 
 # HACL*-based cryptographic primitives

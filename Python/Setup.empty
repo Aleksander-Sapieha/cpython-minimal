@@ -1,0 +1,10 @@
+# Keep the small set of built-ins needed by the interpreter's core.
+*static*
+atexit Python/atexitmodule.c
+faulthandler Python/faulthandler.c
+posix Python/posixmodule.c
+_signal Python/signalmodule.c
+_weakref Python/_weakref.c
+_io Python/_io/_iomodule.c Python/_io/iobase.c Python/_io/fileio.c Python/_io/bytesio.c Python/_io/bufferedio.c Python/_io/textio.c Python/_io/stringio.c
+_datetime Python/_datetimemodule.c
+_thread Python/_threadmodule.c
