@@ -1,0 +1,13 @@
+# See: man pkg-config
+prefix=/usr/local
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: Python
+Description: Build a C extension for Python
+Requires:
+Version: 1.0.1
+Libs.private: -ldl 
+Libs: -L${libdir} 
+Cflags: -I${includedir}/python1.0.1

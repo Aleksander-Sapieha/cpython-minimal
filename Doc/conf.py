@@ -70,8 +70,8 @@ del warnings
 manpages_url = 'https://manpages.debian.org/{path}'
 
 # General substitutions.
-project = 'Python'
-copyright = "2001 Python Software Foundation"
+project = 'Py0'
+copyright = "2026 Aleksander Sapieha"
 _doc_authors = 'Python documentation authors'
 
 # We look for the Include/patchlevel.h file in the current Python source tree
@@ -82,20 +82,20 @@ v = get_header_version_info()
 branch = "main" if v.releaselevel == "alpha" else f"{v.major}.{v.minor}"
 
 rst_epilog = f"""
-.. |python_version_literal| replace:: ``Python {version}``
-.. |python_x_dot_y_literal| replace:: ``python{version}``
-.. |python_x_dot_y_t_literal| replace:: ``python{version}t``
-.. |python_x_dot_y_t_literal_config| replace:: ``python{version}t-config``
-.. |python_x_dot_y_exe_literal| replace:: ``python{version}.exe``
-.. |python_x_dot_y_t_exe_literal| replace:: ``python{version}t.exe``
-.. |python_xy_dll_literal| replace:: ``python{v.major}{v.minor}.dll``
-.. |py_v_x_dot_y_literal| replace:: ``py -V:{version}``
-.. |py_v_x_dot_y_t_literal| replace:: ``py -V:{version}t``
+.. |python_version_literal| replace:: ``py0 {version}``
+.. |python_x_dot_y_literal| replace:: ``py0{version}``
+.. |python_x_dot_y_t_literal| replace:: ``py0{version}t``
+.. |python_x_dot_y_t_literal_config| replace:: ``py0{version}t-config``
+.. |python_x_dot_y_exe_literal| replace:: ``py0{version}.exe``
+.. |python_x_dot_y_t_exe_literal| replace:: ``py0{version}t.exe``
+.. |python_xy_dll_literal| replace:: ``py0{v.major}{v.minor}.dll``
+.. |py_v_x_dot_y_literal| replace:: ``p0 -V:{version}``
+.. |py_v_x_dot_y_t_literal| replace:: ``p0 -V:{version}t``
 .. |x_dot_y_literal| replace:: ``{version}``
 .. |x_dot_y_64_literal| replace:: ``{version}-64``
 .. |x_dot_y_b2_literal| replace:: ``{version}.0b2``
-.. |applications_python_version_literal| replace:: ``/Applications/Python {version}/``
-.. |usr_local_bin_python_x_dot_y_literal| replace:: ``/usr/local/bin/python{version}``
+.. |applications_python_version_literal| replace:: ``/Applications/py0 {version}/``
+.. |usr_local_bin_python_x_dot_y_literal| replace:: ``/usr/local/bin/py0{version}``
 
 .. Apparently this how you hack together a formatted link:
    (https://www.docutils.org/docs/ref/rst/directives.html#replacement-text)
@@ -111,8 +111,8 @@ today = ''
 # Or else, today_fmt is used as the format for a strftime call.
 today_fmt = '%B %d, %Y'
 
-# By default, highlight as Python 3.
-highlight_language = 'python3'
+# By default, highlight as Py0.
+highlight_language = 'py0'
 
 # Minimum version of sphinx required
 # Keep this version in sync with ``Doc/requirements.txt``.

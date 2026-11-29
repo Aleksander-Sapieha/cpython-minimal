@@ -7126,8 +7126,8 @@ fi],
 
 AC_SUBST([LIBDEST])
 AC_SUBST([BINLIBDEST])
-LIBDEST='${prefix}/${PLATLIBDIR}/python$(VERSION)$(ABI_THREAD)'
-BINLIBDEST='${exec_prefix}/${PLATLIBDIR}/python$(VERSION)$(ABI_THREAD)'
+LIBDEST='${prefix}/${PLATLIBDIR}/py0$(VERSION)$(ABI_THREAD)'
+BINLIBDEST='${exec_prefix}/${PLATLIBDIR}/py0$(VERSION)$(ABI_THREAD)'
 
 dnl define LIBPL after ABIFLAGS and LDVERSION is defined.
 AC_SUBST([PY_ENABLE_SHARED])
@@ -8096,15 +8096,10 @@ AC_SUBST([CFLAGS_CEVAL])
 AC_MSG_CHECKING([for ensurepip])
 AC_ARG_WITH([ensurepip],
     [AS_HELP_STRING([--with-ensurepip@<:@=install|upgrade|no@:>@],
-        ["install" or "upgrade" using bundled pip (default is upgrade)])],
+        ["install" or "upgrade" using bundled pip (default is no)])],
     [],
     [
-      AS_CASE([$ac_sys_system],
-        [Emscripten], [with_ensurepip=no],
-        [WASI], [with_ensurepip=no],
-        [iOS|tvOS|visionOS|watchOS], [with_ensurepip=no],
-        [with_ensurepip=upgrade]
-      )
+      with_ensurepip=no
     ])
 AS_CASE([$with_ensurepip],
     [yes|upgrade],[ENSUREPIP=upgrade],
